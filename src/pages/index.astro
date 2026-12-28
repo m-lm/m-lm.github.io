@@ -20,24 +20,25 @@ const projects = (await getCollection("projects"))
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
   <Container>
-    <h4 class="animate font-semibold text-black dark:text-white">
-      About
-    </h4>
     <div class="space-y-16">
-      <section>
-        <article class="space-y-4">
-          <p class="animate">
-            I'm a computer science PhD student at the University of Maryland interested in database systems.
-          </p>
-          <p class="animate">
-            Previously, I completed my undergraduate degree in computer science at the University of Arkansas, where I conducted research on retrieval-augmented generation.
-          </p>
-          <p class="animate">
-            My resume can be found <Link href="/cv.pdf" external>here</Link>.
-          </p>
-        </article>
-      </section>
-
+      <div class="wired-profile">
+        <h4 class="animate font-semibold text-black dark:text-white">
+          <span>About</span>
+        </h4>
+        <section>
+          <article class="space-y-4">
+            <p class="animate">
+              I'm a computer science PhD student at the University of Maryland interested in database systems.
+            </p>
+            <p class="animate">
+              Previously, I completed my undergraduate degree in computer science at the University of Arkansas, where I conducted research on retrieval-augmented generation.
+            </p>
+            <p class="animate">
+              My resume can be found <Link href="/cv.pdf" external>here</Link>.
+            </p>
+          </article>
+        </section>
+      </div>
       <!--
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
@@ -74,7 +75,7 @@ const projects = (await getCollection("projects"))
           ))}
         </ul>
       </section>
-    -->
+      -->
     </div>
   </Container>
 </PageLayout>

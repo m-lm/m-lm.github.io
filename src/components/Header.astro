@@ -6,12 +6,23 @@ import { SITE } from "@consts";
 
 <header>
   <Container>
-    <div class="flex flex-wrap gap-y-2 justify-between">
+    <div class="site-header">
       <Link href="/">
-        <div class="font-semibold">
+        <div class="site-name font-sans font-semibold">
           {SITE.NAME}
         </div>
       </Link>
+      <label class="visual-style-toggle-control">
+        <input
+          id="visual-style-toggle"
+          class="site-style-toggle-input"
+          type="checkbox"
+          role="switch"
+          aria-label="WIRED visual style"
+        />
+        <span class="site-style-toggle-indicator" aria-hidden="true"></span>
+      </label>
+      <!--
       <nav class="flex gap-5">
         <Link href="/projects" underline={true}>
           projects
@@ -20,6 +31,7 @@ import { SITE } from "@consts";
           blog
         </Link>
       </nav>
+      -->
     </div>
   </Container>
 </header>

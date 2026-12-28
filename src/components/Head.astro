@@ -4,10 +4,12 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/lora/400.css";
 import "@fontsource/lora/600.css";
+import "@fontsource/special-elite/latin-400.css";
 import inter400 from "@fontsource/inter/files/inter-latin-400-normal.woff2";
 import inter600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
 import lora400 from "@fontsource/lora/files/lora-latin-400-normal.woff2";
 import lora600 from "@fontsource/lora/files/lora-latin-600-normal.woff2";
+import specialElite400 from "@fontsource/special-elite/files/special-elite-latin-400-normal.woff2";
 
 import { ClientRouter } from "astro:transitions";
 import { SITE } from "@consts";
@@ -23,6 +25,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, description, image = "/nano.png" } = Astro.props;
 ---
 
+<script is:inline>
+  (() => {
+    const isWired = localStorage.getItem("astro-nano:visual-style") === "wired";
+    document.documentElement.classList.toggle("wired-style", isWired);
+    document.documentElement.classList.add("visual-style-ready");
+  })();
+</script>
+
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -33,6 +43,7 @@ const { title, description, image = "/nano.png" } = Astro.props;
 <link rel="preload" href={inter600} as="font" type="font/woff2" crossorigin/>
 <link rel="preload" href={lora400} as="font" type="font/woff2" crossorigin/>
 <link rel="preload" href={lora600} as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href={specialElite400} as="font" type="font/woff2" crossorigin/>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
@@ -74,9 +85,18 @@ const { title, description, image = "/nano.png" } = Astro.props;
 
 <script is:inline>
   const LAST_PATH_KEY = "astro-nano:last-path";
+  const VISUAL_STYLE_KEY = "astro-nano:visual-style";
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const root = event.newDocument.documentElement;
+    const isWired = localStorage.getItem(VISUAL_STYLE_KEY) === "wired";
+    root.classList.toggle("wired-style", isWired);
+    root.classList.add("visual-style-ready");
+  });
 
   function init() {
     preloadTheme();
+    initVisualStyleToggle();
     onScroll();
     animate();
 
@@ -119,6 +139,28 @@ const { title, description, image = "/nano.png" } = Astro.props;
     });
 
     saveCurrentPath();
+  }
+
+  function replayAnimations() {
+    const animateElements = [...document.querySelectorAll(".animate")];
+    const transitions = animateElements.map((element) => element.style.transition);
+
+    animateElements.forEach((element) => {
+      element.style.transition = "none";
+      element.classList.remove("show");
+    });
+
+    document.body.getBoundingClientRect();
+
+    animateElements.forEach((element, index) => {
+      element.style.transition = transitions[index];
+    });
+
+    document.body.getBoundingClientRect();
+
+    animateElements.forEach((element, index) => {
+      setTimeout(() => element.classList.add("show"), index * 150);
+    });
   }
 
   function isTagsPage(pathname) {
@@ -217,7 +259,35 @@ function toggleTheme(dark) {
     }
   }
 
+  function setVisualStyle(isWired) {
+    const root = document.documentElement;
+    root.classList.toggle("wired-style", isWired);
+    root.classList.add("visual-style-ready");
+
+    const toggle = document.getElementById("visual-style-toggle");
+    if (toggle) {
+      toggle.checked = isWired;
+    }
+  }
+
+  function initVisualStyleToggle() {
+    const toggle = document.getElementById("visual-style-toggle");
+    if (!toggle) {
+      return;
+    }
+
+    toggle.onchange = () => {
+      const isWired = toggle.checked;
+      localStorage.setItem(VISUAL_STYLE_KEY, isWired ? "wired" : "minimal");
+      setVisualStyle(isWired);
+      replayAnimations();
+    };
+
+    setVisualStyle(localStorage.getItem(VISUAL_STYLE_KEY) === "wired");
+  }
+
   document.addEventListener("DOMContentLoaded", () => init());
   document.addEventListener("astro:after-swap", () => init());
   preloadTheme();
+  setVisualStyle(localStorage.getItem(VISUAL_STYLE_KEY) === "wired");
 </script>
